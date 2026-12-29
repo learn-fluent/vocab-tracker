@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <title>Vocab Tracker</title>
+  <rect x="4" y="4" width="152" height="152" rx="39" fill="#ff6766"/>
+  <g transform="rotate(-12 78 80)">
+    <rect x="28" y="32" width="85" height="92" rx="13" fill="#992c40"/>
+    <rect x="28" y="29" width="85" height="92" rx="13" fill="#ffcbc0"/>
+  </g>
+  <rect x="46" y="41" width="88" height="94" rx="14" fill="#c7454d"/>
+  <rect x="46" y="36" width="88" height="94" rx="14" fill="#fff9ed"/>
+  <path fill="#ff6766" d="M99 36h18v27l-9-6-9 6z"/>
+  <path d="M62 83l12 12 23-25" fill="none" stroke="#24243e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 113h51" fill="none" stroke="#ff6766" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, cpSync, writeFileSync } from 'node:fs'
+import {
+  mkdtempSync,
+  rmSync,
+  cpSync,
+  writeFileSync,
+  symlinkSync,
+  statSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
@@ -21,7 +28,11 @@ function fixture(t) {
   const run = (args, input = '', fails = false, location = 'claude') => {
     const out = spawnSync(
       process.execPath,
-      [join(root, location, 'scripts/cli.mjs'), ...args, '--json'],
+      [
+        join(root, location, 'scripts/cli.mjs'),
+        ...args,
+        ...(args.includes('--anki') ? [] : ['--json']),
+      ],
       {
         cwd: root,
         input,
@@ -34,7 +45,7 @@ function fixture(t) {
       return out.stderr
     }
     assert.equal(out.status, 0, out.stderr)
-    return JSON.parse(out.stdout)
+    return args.includes('--anki') ? out.stdout : JSON.parse(out.stdout)
   }
   for (const agent of ['claude', 'codex'])
     cpSync('skills/vocab-tracker', join(root, agent), { recursive: true })
@@ -136,4 +147,78 @@ test('calendar, review intervals, streak and reset', (t) => {
     }),
   )
   assert.equal(summary(db, now).total, 1)
+})
+
+test('lookup does not add a card and prefers the learner definition', (t) => {
+  const { run } = fixture(t)
+  assert.equal(run(['lookup', 'CACHE']).saved, false)
+  assert.equal(run(['stats']).total, 0)
+  run(['add', 'cache', 'bộ nhớ đệm'])
+  assert.equal(run(['lookup', 'cache']).meaning, 'bộ nhớ đệm')
+})
+
+test('missed uses the latest grade, excluding paused cards', (t) => {
+  const { root, run } = fixture(t)
+  for (const word of ['cache', 'retry', 'stale']) run(['add', word])
+  const db = openDeck(join(root, 'data'))
+  db.exec('UPDATE cards SET added=added-1, due=due-1')
+  for (const word of ['cache', 'retry', 'stale'])
+    grade(db, word, 'again', day() - 1)
+  db.close()
+  run(['known', 'stale'])
+  run(['grade', 'retry', 'good'])
+  assert.deepEqual(
+    run(['missed']).map((c) => c.word),
+    ['cache'],
+  )
+})
+
+test('context suppresses likely secrets and cleans terminal controls', (t) => {
+  const { run } = fixture(t)
+  run(
+    ['scan', '-', '--save', '--context'],
+    'cache API_KEY=demo123\nretry x@example.org\nmitigate\x1b[0m impact',
+  )
+  const output = JSON.stringify(run(['export']))
+  for (const value of ['demo123', 'example.org', '\\u001b'])
+    assert.ok(!output.includes(value))
+})
+
+test('Anki text contains only active word and meaning, with quotes escaped', (t) => {
+  const { run } = fixture(t)
+  run(['scan', '-', '--save', '--context'], 'cache internal example')
+  run(['add', 'cache', 'a "quick" copy'])
+  run(['known', 'stale'])
+  assert.equal(
+    run(['export', '--anki']),
+    '#separator:tab\n#html:false\n"cache"\t"a ""quick"" copy"\n',
+  )
+})
+
+test('reject oversized, linked and binary inputs before saving', (t) => {
+  const { run, root } = fixture(t)
+  writeFileSync(join(root, 'large'), Buffer.alloc(2097153, 97))
+  assert.match(run(['scan', 'large', '--save'], '', true), /2 MiB/)
+  symlinkSync('large', join(root, 'link'))
+  run(['scan', 'link', '--save'], '', true)
+  assert.match(run(['scan', '-', '--save'], 'cache\0', true), /binary/)
+  assert.equal(run(['stats']).total, 0)
+  if (process.platform !== 'win32')
+    assert.equal(statSync(join(root, 'data', 'deck.sqlite')).mode & 0o077, 0)
+})
+
+test('reject misplaced flags and option-like speech arguments', (t) => {
+  const { run } = fixture(t)
+  for (const args of [
+    ['list', '--reverse'],
+    ['scan', '-', '--anki'],
+  ])
+    run(args, '', true)
+  const out = spawnSync(
+    process.execPath,
+    ['skills/vocab-tracker/scripts/cli.mjs', 'speak', '--', '-o'],
+    { encoding: 'utf8' },
+  )
+  assert.equal(out.status, 1)
+  assert.match(out.stderr, /one English word/)
 })

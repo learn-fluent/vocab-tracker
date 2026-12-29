@@ -32,6 +32,19 @@ function base(token, dictionary) {
   return forms.find((form) => dictionary.has(form))
 }
 
+// Skip the entire line instead of trying to isolate a credential inside it.
+function snippet(line) {
+  if (line.length > 1000) return null
+  const text = clean(line)
+  if (
+    /password|passwd|secret|token|api[ _-]?key|authorization|bearer|private[ _-]?key|cookie|github_pat_|gh[pousr]_|sk-|[\w.+-]+@|[a-z0-9_=-]{32}/i.test(
+      text,
+    )
+  )
+    return null
+  return text.slice(0, 220)
+}
+
 export function find(text, dictionary, context = false) {
   const found = new Map()
   for (const line of text.split(/\r?\n/)) {
@@ -46,7 +59,7 @@ export function find(text, dictionary, context = false) {
         found.set(word, {
           word,
           meaning: dictionary.get(word),
-          ...(context ? { context: clean(line.slice(0, 220)) } : {}),
+          ...(context ? { context: snippet(line) } : {}),
           hits: 0,
         })
       found.get(word).hits++
@@ -70,7 +83,13 @@ export function openDeck(
   dir = process.env.VOCAB_TRACKER_HOME || join(homedir(), '.vocab-tracker'),
 ) {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const db = new DatabaseSync(join(dir, 'deck.sqlite'))
+  const previousMask = process.umask(0o077)
+  let db
+  try {
+    db = new DatabaseSync(join(dir, 'deck.sqlite'))
+  } finally {
+    process.umask(previousMask)
+  }
   db.exec(`
     PRAGMA busy_timeout = 5000;
     CREATE TABLE IF NOT EXISTS cards (

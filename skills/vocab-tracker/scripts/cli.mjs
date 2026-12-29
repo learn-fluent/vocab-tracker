@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
-import { readFileSync } from 'node:fs'
+import { openSync, readSync, closeSync, constants, fstatSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
 import { spawnSync } from 'node:child_process'
 import {
@@ -20,14 +20,16 @@ const help = `Vocab Tracker  ·  Learn Fluent
   vocab-tracker scan FILE|- [--save] [--context]   Find new words in text
   vocab-tracker add WORD [MEANING]                  Save or edit a definition
   vocab-tracker today | list | stats                See your progress
-  vocab-tracker review [--limit N]                  Quiz yourself
+  vocab-tracker review [--limit N] [--reverse]     Quiz yourself
+  vocab-tracker missed                              See active cards last graded again
+  vocab-tracker lookup WORD                         Check a definition without saving
   vocab-tracker due                                 List cards ready for review
   vocab-tracker grade WORD good|again                Schedule the next review
   vocab-tracker known WORD | learn WORD             Pause or resume a card
   vocab-tracker speak WORD                          Hear a word aloud
-  vocab-tracker export                              Write the deck as JSON
+  vocab-tracker export [--anki]                     JSON backup or Anki text
 
-Use --json with any command except review and speak. Scanning only previews
+Use --json with any command except review, speak and --anki. Scanning only previews
 new words unless you pass --save. --context includes source snippets.
 Try: echo "Mitigate stale cache entries" | vocab-tracker scan -`
 
@@ -42,15 +44,65 @@ function requireWord(input) {
 
 function pronounce(word) {
   const programs =
-    process.platform === 'darwin' ? ['say'] : ['espeak-ng', 'espeak']
+    process.platform === 'darwin'
+      ? ['/usr/bin/say']
+      : process.platform === 'linux'
+        ? ['/usr/bin/espeak-ng', '/usr/bin/espeak']
+        : []
   for (const program of programs) {
-    const job = spawnSync(program, [word], { stdio: 'inherit' })
+    const job = spawnSync(program, [word], {
+      stdio: 'ignore',
+      timeout: 15000,
+      shell: false,
+    })
     if (job.status === 0) return
   }
-  throw Error('Speech needs macOS say or espeak-ng on PATH.')
+  throw Error(
+    'Speech needs macOS say or Linux espeak-ng / espeak under /usr/bin.',
+  )
 }
 
-async function quiz(db, cards) {
+// Read a bounded snapshot, including when a pipe has no declared size.
+function scanInput(source) {
+  const stdin = source === '-'
+  const fd = stdin
+    ? 0
+    : openSync(
+        source,
+        constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW,
+      )
+  try {
+    if (!stdin && !fstatSync(fd).isFile())
+      throw Error('Choose a regular text file.')
+    const max = 2 * 1024 * 1024
+    const buffer = Buffer.alloc(max + 1)
+    let size = 0
+    while (size <= max) {
+      const count = readSync(fd, buffer, size, buffer.length - size, null)
+      if (!count) break
+      size += count
+    }
+    if (size > max) throw Error('Scan up to 2 MiB at a time.')
+    const input = buffer.subarray(0, size)
+    if (input.includes(0))
+      throw Error('Expected UTF-8 text, received binary data.')
+    return new TextDecoder('utf-8', { fatal: true }).decode(input)
+  } finally {
+    if (!stdin) closeSync(fd)
+  }
+}
+
+function ankiText(cards) {
+  const lines = ['#separator:tab', '#html:false']
+  for (const card of cards) {
+    if (card.known) continue
+    const field = (text) => '"' + clean(text).replaceAll('"', '""') + '"'
+    lines.push(field(card.word) + '\t' + field(card.meaning))
+  }
+  return lines.join('\n')
+}
+
+async function quiz(db, cards, reverse) {
   if (!cards.length)
     return console.log('All caught up. Scan a file with --save to add words.')
   if (!process.stdin.isTTY)
@@ -58,10 +110,17 @@ async function quiz(db, cards) {
   const rl = createInterface({ input: process.stdin, output: process.stdout })
   try {
     for (const [i, card] of cards.entries()) {
-      console.log('\n' + (i + 1) + '/' + cards.length + '  ' + card.word)
-      if (card.context) console.log('  ' + card.context)
+      console.log(
+        '\n' +
+          (i + 1) +
+          '/' +
+          cards.length +
+          '  ' +
+          (reverse ? card.meaning : card.word),
+      )
+      if (!reverse && card.context) console.log('  ' + card.context)
       if ((await rl.question('Enter to reveal, q to quit > ')) === 'q') break
-      console.log(card.meaning)
+      console.log(reverse ? card.word : card.meaning)
       let answer
       do {
         answer = (await rl.question('[g]ood  [a]gain  [q]uit > '))
@@ -87,6 +146,8 @@ async function main() {
     allowPositionals: true,
     options: {
       save: { type: 'boolean' },
+      reverse: { type: 'boolean' },
+      anki: { type: 'boolean' },
       context: { type: 'boolean' },
       json: { type: 'boolean' },
       limit: { type: 'string' },
@@ -96,6 +157,8 @@ async function main() {
   if (!cmd || opt.help || cmd === 'help') return console.log(help)
   const arity = {
     scan: 1,
+    lookup: 1,
+    missed: 0,
     add: 1,
     today: 0,
     list: 0,
@@ -113,6 +176,9 @@ async function main() {
     (args.length !== arity[cmd] && !(cmd === 'add' && args.length > 1))
   )
     throw Error('Invalid command or arguments. Run vocab-tracker --help.')
+  if (opt.reverse && cmd !== 'review') throw Error('Use --reverse with review.')
+  if (opt.anki && (cmd !== 'export' || opt.json))
+    throw Error('Use export --anki without --json.')
   if (cmd !== 'scan' && (opt.save || opt.context))
     throw Error('Only scan accepts --save and --context.')
   if (opt.json && ['speak', 'review'].includes(cmd))
@@ -126,6 +192,7 @@ async function main() {
   if (cmd === 'speak') return pronounce(requireWord(args[0]))
   const print = (data, message) =>
     console.log(opt.json ? JSON.stringify(data) : message)
+  const input = cmd === 'scan' ? scanInput(args[0]) : null
   const db = openDeck()
   try {
     const today = day()
@@ -148,8 +215,7 @@ async function main() {
         )
         .join('\n')
     if (cmd === 'scan') {
-      const text = readFileSync(args[0] === '-' ? 0 : args[0], 'utf8')
-      const matches = find(text, words, opt.context).filter(
+      const matches = find(input, words, opt.context).filter(
         (c) => !saved.has(c.word),
       )
       if (opt.save)
@@ -168,7 +234,8 @@ async function main() {
           rows(matches),
       )
     }
-    if (cmd === 'review') return await quiz(db, due.slice(0, limit))
+    if (cmd === 'review')
+      return await quiz(db, due.slice(0, limit), opt.reverse)
     if (cmd === 'stats')
       return print(
         stats,
@@ -180,6 +247,25 @@ async function main() {
       added: iso(c.added),
       known: Boolean(c.known),
     })
+    if (cmd === 'missed') {
+      const missed = db
+        .prepare(
+          `SELECT c.*, r.day AS lastMiss FROM cards c
+        JOIN reviews r ON c.word=r.word
+        WHERE c.known=0 AND r.result='again'
+        AND r.day=(SELECT max(day) FROM reviews WHERE word=c.word)
+        ORDER BY r.day DESC, c.word`,
+        )
+        .all()
+        .map((c) => ({ ...format(c), lastMiss: iso(c.lastMiss) }))
+      return print(
+        missed,
+        missed
+          .map((c) => c.word + ' · ' + c.meaning + ' · due ' + c.due)
+          .join('\n') || 'No outstanding misses.',
+      )
+    }
+    if (opt.anki) return console.log(ankiText(cards))
     if (cmd === 'export')
       return console.log(
         JSON.stringify(
@@ -222,6 +308,13 @@ async function main() {
       throw Error(
         'Provide a definition of 1–500 characters with add WORD MEANING.',
       )
+    if (cmd === 'lookup') {
+      const card = saved.get(word)
+      return print(
+        { word, meaning, saved: Boolean(card), known: Boolean(card?.known) },
+        word + ' — ' + meaning,
+      )
+    }
     if (cmd === 'add') {
       db.prepare(
         `INSERT INTO cards(word,meaning,added,due) VALUES (?,?,?,?)
@@ -252,6 +345,6 @@ async function main() {
 // Let Node print startup diagnostics before opening an interactive prompt.
 await new Promise((resolve) => setImmediate(resolve))
 main().catch((error) => {
-  console.error('vocab-tracker: ' + error.message)
+  console.error('vocab-tracker: ' + clean(error.message))
   process.exitCode = 1
 })
