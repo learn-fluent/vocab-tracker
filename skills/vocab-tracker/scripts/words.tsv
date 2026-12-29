@@ -1,0 +1,164 @@
+abort	stop an operation before it finishes
+abstract	hide details behind a simpler interface
+access	permission or ability to use a resource
+acknowledge	confirm that a message arrived
+aggregate	combine several results into one
+alias	an alternative name for the same thing
+allocate	reserve space or resources for a task
+ambiguous	open to more than one interpretation
+append	add to the end
+assert	check that a condition holds
+assign	give a variable a value
+asynchronous	able to continue without waiting for a task to finish
+atomic	happening as a single indivisible step
+authenticate	verify who someone is
+authorize	decide whether an action is allowed
+available	ready for use
+avoid	keep something from happening
+backward	relating to earlier versions in compatibility discussions
+batch	a group of items processed together
+bottleneck	the part that limits overall speed
+cache	store a result for faster reuse
+capacity	the most a system can hold or handle
+capture	record a value or event
+cascade	spread through a series of dependent steps
+coerce	force a value into another type
+collision	two inputs competing for the same slot or name
+compatible	able to work together
+compile	translate source code into another form
+concurrent	in progress during overlapping periods
+configure	choose settings for a system
+consistent	following the same rules across cases
+constraint	a rule that limits valid choices
+consume	use up a resource or read incoming data
+corrupt	damage data so it becomes unreliable
+credential	proof of identity used to sign in
+critical	essential or requiring immediate attention
+customize	adapt something to particular needs
+debug	find and fix the cause of a problem
+decode	convert encoded data back into a usable form
+default	the choice used when none is supplied
+defer	delay until a later point
+define	specify what something means or does
+deploy	put software into its target environment
+dependency	something another component needs to work
+deprecated	still supported but discouraged for new use
+derive	obtain a result from something else
+detect	discover that something is present
+deterministic	producing the same result from the same inputs and state
+discard	throw away without saving
+dispatch	send work or a message to a handler
+distinct	separate or different
+duplicate	an extra copy of something
+efficient	using little time or resources for the result
+embed	place one thing inside another
+enable	make a feature available
+encapsulate	hide internal details behind a defined interface
+encode	convert information into a particular representation
+enforce	make sure a rule is followed
+ensure	make certain that something happens
+enumerate	list items one by one
+ephemeral	lasting only a short time
+evaluate	compute a value or judge a result
+exception	an unusual condition that interrupts normal execution
+exclude	leave out
+execute	carry out an instruction
+explicit	stated directly
+expose	make accessible from outside
+extend	add capabilities to something
+extract	take a specific part out of a larger whole
+fallback	an alternative used when the preferred option fails
+fetch	retrieve data from a source
+filter	keep only items that meet a condition
+flush	send or write pending data immediately
+generate	create an output from inputs or rules
+graceful	handling a problem without abrupt failure
+handle	deal with an event or situation
+idempotent	having the same intended effect when repeated as when done once
+ignore	deliberately pay no attention to something
+immutable	unable to change after creation
+implement	put a design or plan into working code
+implicit	understood without being stated directly
+incompatible	unable to work together
+increment	increase a value by a step
+independent	able to work without relying on something else
+inherit	receive behavior from a parent
+initialize	set a starting value or state
+inject	supply a dependency from outside a component
+inspect	examine closely
+instantiate	create a specific instance
+integrate	combine parts so they work together
+integrity	the condition of data being intact and consistent
+intercept	catch something before it reaches its destination
+invalid	failing to meet the required rules
+invalidate	mark something as no longer usable
+invoke	call a function or operation
+isolate	keep separate to prevent interference
+iterate	repeat a step or visit items in sequence
+latency	the delay before a response
+legacy	carried over from an older system
+maintain	keep in working order
+merge	combine separate changes or collections
+migrate	move data or software to a new system
+mitigate	reduce the severity or impact of a problem
+modify	change something
+monitor	observe behavior over time
+mutable	able to change after creation
+normalize	convert to a consistent form
+obsolete	no longer useful because something newer replaced it
+omit	leave something out
+opaque	hiding internal details from the caller
+optimize	improve performance or resource use
+optional	left to your choice
+override	replace an existing behavior or setting
+parse	analyze input according to a structure
+pending	waiting for completion or a decision
+persist	keep data beyond the current session
+prevent	stop something from happening
+propagate	pass a change or error along
+provide	make available for use
+queue	a line of items waiting to be processed
+recursive	defined in terms of smaller instances of itself
+redundant	unnecessarily repeated or duplicated
+refactor	restructure code while preserving its behavior
+regression	a problem that returns or appears after a change
+reject	decline an input or request
+release	make a version available or free a resource
+reliable	working consistently as expected
+remove	take away
+render	produce a visible representation
+replace	put something new in place of an existing item
+request	ask a service for data or an action
+require	need something for an operation to work
+resolve	find a matching value or settle a problem
+restrict	limit what is possible or allowed
+retain	keep something
+retrieve	get something back from storage
+retry	attempt an operation again
+revert	return to an earlier state
+robust	able to handle unexpected conditions
+sanitize	remove or transform unwanted parts of input
+scope	the region where a name or rule applies
+serialize	convert data into a form suitable for storage or transmission
+skip	pass over without processing
+specify	state exactly what is needed
+stale	out of date
+strict	allowing little deviation from the rules
+suppress	prevent something from being shown or produced
+synchronize	bring separate states into agreement
+temporary	intended to last a short time
+terminate	bring to an end
+threshold	a value at which behavior changes
+timeout	the time limit for waiting
+transaction	a group of operations handled as a unit
+transient	temporary and likely to pass
+trigger	cause an action to start
+truncate	shorten by cutting off the end
+unexpected	different from what was anticipated
+unique	different from all others in a set
+upstream	closer to the original source of data or changes
+validate	check whether something meets requirements
+verify	check that something is true
+verbose	giving more detail than usual
+vulnerable	open to harm or failure
+wrap	surround something with another layer

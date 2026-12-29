@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vocab Tracker"
+  short_description: "Learn English from code and review saved words"
+  default_prompt: "Use $vocab-tracker to find useful English words in my README."
