@@ -234,3 +234,46 @@ test('read-only commands do not create a deck and respect its configured path', 
   db.close();
   assert.equal(run(['stats']).total, 1);
 });
+
+test('scan limits unique new matches after ranking and filtering existing words', t => {
+  const { run } = fixture(t);
+  const input = 'stale stale stale retryQueue retry cache';
+  run(['known', 'stale']);
+  assert.deepEqual(
+    run(['scan', '-', '--limit', '1'], input).map(c => c.word),
+    ['retry']
+  );
+  assert.equal(run(['stats']).total, 1);
+  assert.deepEqual(
+    run(['scan', '-', '--limit', '2', '--save'], input).map(c => c.word),
+    ['retry', 'cache']
+  );
+  assert.deepEqual(
+    run(['scan', '-'], input).map(c => c.word),
+    ['queue']
+  );
+  for (const n of ['0', '1.5', '1e3', '9007199254740992'])
+    run(['scan', '-', '--limit', n, '--save'], input, true);
+  assert.equal(run(['stats']).total, 3);
+});
+
+test('practice is read only, prioritizes misses and excludes private context and paused cards', t => {
+  const { run, root } = fixture(t);
+  assert.deepEqual(run(['practice']), []);
+  assert.equal(existsSync(join(root, 'data')), false);
+  run(['scan', '-', '--save', '--context'], 'cache stale immutable');
+  run(['grade', 'stale', 'again']);
+  run(['known', 'immutable']);
+  const before = run(['export']);
+  const queue = run(['practice'], '', false, 'codex');
+  assert.deepEqual(
+    queue.map(c => c.word),
+    ['stale', 'cache']
+  );
+  assert.deepEqual(Object.keys(queue[0]), ['word', 'meaning']);
+  assert.deepEqual(run(['practice', '--missed']), queue.slice(0, 1));
+  assert.deepEqual(run(['practice', '--limit', '1']), queue.slice(0, 1));
+  assert.deepEqual(run(['export']), before);
+  run(['due', '--missed'], '', true);
+  run(['practice', '--save'], '', true);
+});

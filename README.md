@@ -36,6 +36,7 @@ What you can do
 - Find words inside identifiers like `retryQueue` and `stale_cache`.
 - Start with 164 developer terms and add definitions in your own language.
 - Recall a meaning from a word or work backwards from the definition.
+- Practice spelling with hints and one retry per missed word.
 - Revisit missed words and track your daily streak.
 - Share one local SQLite deck across both skills and the CLI.
 - Export active cards to Anki or keep a JSON copy of the full deck.
@@ -87,9 +88,13 @@ location and finish a review without changing your sandbox settings.
 For direct use from the terminal, install the optional command.
 
     npm install -g . --ignore-scripts
-    vocab-tracker scan README.md
-    vocab-tracker add immutable
-    vocab-tracker review --reverse
+    vocab-tracker scan README.md --limit 5
+    vocab-tracker scan README.md --limit 5 --save
+    vocab-tracker practice --limit 5
+
+Use `practice` to rehearse without changing review dates. Use `review` when
+you want to grade cards and schedule the next review. To retry just the
+words you last marked **again**, run `vocab-tracker practice --missed`.
 
 Privacy
 ----------------------

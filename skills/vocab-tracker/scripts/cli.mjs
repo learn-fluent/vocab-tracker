@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { pronounce, scanInput, ankiText, quiz } from './terminal.mjs';
+import { practiceCards } from './practice.mjs';
+import { practice, pronounce, scanInput, ankiText, quiz } from './terminal.mjs';
 import {
   words,
   clean,
@@ -16,11 +17,12 @@ import {
 
 const help = `Vocab Tracker  ·  Learn Fluent
 
-  vocab-tracker scan FILE|- [--save] [--context]   Find new words in text
+  vocab-tracker scan FILE|- [--save] [--limit N]   Find new words in text
   vocab-tracker add WORD [MEANING]                  Save or edit a definition
   vocab-tracker deck                                Locate the deck without opening it
   vocab-tracker today | list | stats                See your progress
   vocab-tracker review [--limit N] [--reverse]     Quiz yourself
+  vocab-tracker practice [--missed] [--limit N]    Spell words without changing grades
   vocab-tracker missed                              See active cards last graded again
   vocab-tracker lookup WORD                         Check a definition without saving
   vocab-tracker due                                 List cards ready for review
@@ -47,6 +49,7 @@ async function main() {
     allowPositionals: true,
     options: {
       save: { type: 'boolean' },
+      missed: { type: 'boolean' },
       reverse: { type: 'boolean' },
       anki: { type: 'boolean' },
       context: { type: 'boolean' },
@@ -65,6 +68,7 @@ async function main() {
     today: 0,
     list: 0,
     stats: 0,
+    practice: 0,
     review: 0,
     due: 0,
     grade: 2,
@@ -78,15 +82,21 @@ async function main() {
     (args.length !== arity[cmd] && !(cmd === 'add' && args.length > 1))
   )
     throw Error('Invalid command or arguments. Run vocab-tracker --help.');
+  if (opt.missed && cmd !== 'practice') throw Error('Use --missed with practice.');
   if (opt.reverse && cmd !== 'review') throw Error('Use --reverse with review.');
   if (opt.anki && (cmd !== 'export' || opt.json)) throw Error('Use export --anki without --json.');
   if (cmd !== 'scan' && (opt.save || opt.context))
     throw Error('Only scan accepts --save and --context.');
   if (opt.json && ['speak', 'review'].includes(cmd))
     throw Error('Use due --json for a scripted review.');
-  const limit = Number(opt.limit ?? 10);
-  if (opt.limit !== undefined && (cmd !== 'review' || !Number.isSafeInteger(limit) || limit < 1))
-    throw Error('Use review --limit with a positive integer.');
+  const limit = Number(opt.limit ?? (cmd === 'scan' ? Number.MAX_SAFE_INTEGER : 10));
+  if (
+    opt.limit !== undefined &&
+    (!['scan', 'practice', 'review'].includes(cmd) ||
+      !/^[1-9][0-9]*$/.test(opt.limit) ||
+      !Number.isSafeInteger(limit))
+  )
+    throw Error('Use --limit with a positive integer for scan, practice or review.');
   if (cmd === 'speak') return pronounce(requireWord(args[0]));
   const print = (data, message) => console.log(opt.json ? JSON.stringify(data) : message);
   if (cmd === 'deck') {
@@ -97,6 +107,11 @@ async function main() {
   const writing = opt.save || ['grade', 'review', 'learn', 'known', 'add'].includes(cmd);
   const db = openDeck(undefined, !writing);
   try {
+    if (cmd === 'practice') {
+      const queue = practiceCards(db, limit, opt.missed);
+      if (opt.json) return print(queue);
+      return await practice(queue, opt.missed);
+    }
     const today = day();
     const cards = db.prepare('SELECT * FROM cards ORDER BY due, word').all();
     const saved = new Map(cards.map(c => [c.word, c]));
@@ -117,17 +132,22 @@ async function main() {
         )
         .join('\n');
     if (cmd === 'scan') {
-      const matches = find(input, words, opt.context).filter(c => !saved.has(c.word));
-      if (opt.save)
-        transaction(db, () => {
-          const insert = db.prepare(
-            'INSERT OR IGNORE INTO cards(word,meaning,context,added,due) VALUES (?,?,?,?,?)'
-          );
-          for (const c of matches) insert.run(c.word, c.meaning, c.context ?? null, today, today);
-        });
+      const matches = find(input, words, opt.context)
+        .filter(c => !saved.has(c.word))
+        .slice(0, limit);
+      const selected = opt.save
+        ? transaction(db, () => {
+            const insert = db.prepare(
+              'INSERT OR IGNORE INTO cards(word,meaning,context,added,due) VALUES (?,?,?,?,?)'
+            );
+            return matches.filter(
+              c => insert.run(c.word, c.meaning, c.context ?? null, today, today).changes === 1
+            );
+          })
+        : matches;
       return print(
-        matches,
-        (opt.save ? 'Saved ' : 'Preview · ') + matches.length + ' new words\n' + rows(matches)
+        selected,
+        (opt.save ? 'Saved ' : 'Preview · ') + selected.length + ' new words\n' + rows(selected)
       );
     }
     if (cmd === 'review') return await quiz(db, due.slice(0, limit), opt.reverse);

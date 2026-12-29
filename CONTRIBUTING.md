@@ -29,6 +29,7 @@ directly from the installed skill without a build step.
 
 - `cli.mjs` routes commands and renders results.
 - `deck.mjs` matches vocabulary, stores cards and schedules reviews.
+- `practice.mjs` selects practice cards and scores spelling attempts.
 - `terminal.mjs` handles input, speech, Anki text and interactive quizzes.
 
 Follow the checked-in EditorConfig and Prettier settings. With Prettier 3

@@ -4,7 +4,7 @@
 
 ```sh
 vocab-tracker scan README.md                     # preview only
-vocab-tracker scan README.md --save              # save new matches
+vocab-tracker scan README.md --limit 5 --save    # save the top five new matches
 git diff --cached | vocab-tracker scan -          # preview staged changes
 vocab-tracker add immutable                      # built-in meaning
 vocab-tracker add backpressure "slowing a producer when a consumer falls behind"
@@ -12,13 +12,29 @@ vocab-tracker today
 vocab-tracker review --limit 5
 ```
 
+Use `--limit N` to take up to N new words. Matches are ordered by frequency,
+then alphabetically. Previously saved and paused words do not count toward
+the limit. Repeating a limited save takes the next batch.
+
 The starter glossary contains 164 developer terms. Scans split camelCase and snake_case and try common English endings. Matching is approximate and can miss words or pick the wrong sense. Only glossary entries are detected automatically. Custom cards can be reviewed alongside them. There are no CEFR ratings.
 
 Scans accept a regular UTF-8 text file or stdin up to 2 MiB. Direct symbolic links are rejected on macOS and Linux.
 
 Use `--context` with scan to include up to 220 characters from the start of the first matching line. The scanner omits lines over 1,000 characters and lines that match common credential or email patterns. This filter can miss sensitive data. With `--save` this writes those characters to disk. Rescanning skips existing cards, including paused words. Adding a new meaning to an existing word updates its definition without resetting progress.
 
-## Practice
+## Spelling practice
+
+Run `vocab-tracker practice` for ten definitions. Missed words come first,
+followed by the earliest review dates. Use `--limit N` for a shorter or
+longer session and `--missed` to focus on active cards last marked again.
+
+Type the English word, **?** for a hint, Enter to skip or **/quit** to stop.
+The drill ignores capitalization and gives each wrong answer one retry at
+the end. The summary separates first attempts from hints and retries.
+Practice leaves due dates, grades and streaks unchanged. The JSON mode
+returns only the words and meanings, without source snippets.
+
+## Scheduled review
 
 New cards are due immediately. Press Enter to reveal the meaning, then **g** for good, **a** for again, or **q** to stop. Good answers schedule reviews after 1, 2, 4, 7, 15 and then 30 days. Again resets progress and schedules tomorrow. Dates follow your local calendar. The streak counts consecutive review days through today or yesterday.
 

@@ -2,6 +2,7 @@
 import { openSync, readSync, closeSync, constants, fstatSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { spawnSync } from 'node:child_process';
+import { drill } from './practice.mjs';
 import { clean, grade } from './deck.mjs';
 
 export function pronounce(word) {
@@ -78,6 +79,22 @@ export async function quiz(db, cards, reverse) {
         'Next review · ' + grade(db, card.word, answer.startsWith('g') ? 'good' : 'again').due
       );
     }
+  } finally {
+    rl.close();
+  }
+}
+
+export async function practice(cards, missedOnly) {
+  if (!cards.length)
+    return console.log(
+      missedOnly
+        ? 'No missed words to practice.'
+        : 'No active cards. Try vocab-tracker add immutable.'
+    );
+  if (!process.stdin.isTTY) throw Error('Use practice --json for a scripted drill.');
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await drill(cards, prompt => rl.question(prompt), console.log);
   } finally {
     rl.close();
   }

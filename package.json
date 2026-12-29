@@ -1,6 +1,6 @@
 {
   "name": "@learn-fluent/vocab-tracker",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
   "license": "MIT",

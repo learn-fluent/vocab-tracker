@@ -1,6 +1,6 @@
 ---
 name: vocab-tracker
-description: Use when a learner asks to find English vocabulary in code, docs or a terminal excerpt, save or explain developer terms, practice due or missed flashcards, or export a vocabulary deck to Anki. Skip routine coding and debugging requests.
+description: Use when a learner asks to find English vocabulary in code, docs or a terminal excerpt, save or explain developer terms, drill spelling, practice due or missed flashcards, or export a vocabulary deck to Anki. Skip routine coding and debugging requests.
 ---
 
 # Vocab Tracker
@@ -35,14 +35,19 @@ learner the exact terminal command to run against the same deck.
 | Save selected terms | `add WORD --json` | Confirm only successful additions |
 | Save every match | `scan --save --json -- FILE` | Count and a few highlights |
 | Quiz me | `due --json` | One question, then wait |
-| Revisit mistakes | `missed --json` | Ungraded practice by default |
+| Extra spelling practice | `practice --json --limit 5` | One definition at a time, no grading |
+| Revisit mistakes | `practice --missed --json` | Ungraded practice by default |
 | Show progress | `stats --json` or `today --json` | Due count, streak or today's words |
 | Pause or resume | `known WORD` or `learn WORD` | Confirm the change |
 | Export to Anki | `export --anki` | Local text file with active terms and meanings |
 
 ## Collect
 
-Preview unless the learner requested saving. An empty scan means the starter
+Preview unless the learner requested saving. For the top N new matches, use
+`scan --limit N --json -- FILE`. Include `--save` only when requested. For
+a named subset, add those words individually instead of saving all matches.
+
+An empty scan means the starter
 glossary found no new matches. Suggest other terms from the requested excerpt
 if useful. For custom definitions use `add WORD "meaning"`. Check lookup first
 because this replaces a saved definition. Only replace it when requested.

@@ -8,6 +8,17 @@ Choose the requested format. For mixed practice, rotate through these prompts.
 | Reverse recall | Which word describes a value that cannot change after creation? |
 | Fill the gap | A value that cannot change after creation is called ____. (Starts with i.) |
 
+## Extra spelling practice
+
+For a spelling drill use `practice --json --limit N` with the requested count
+(default 10). Add `--missed` for mistakes only. Ask for one English word from
+its definition. Wait for a guess. On request, hint with the first letter and
+length. Offer one retry for missed words at the end. Count correct, assisted,
+skipped and recovered words separately. Keep the drill read-only, even if
+a card is due. Never run `grade` during this drill.
+
+## Scheduled review
+
 1. Load `due --json` for scheduled practice or `missed --json` for mistakes.
    Keep the answers private. If there are no matching cards, say so and stop.
 2. Ask one question. Use fresh examples. A plausible synonym deserves a hint
