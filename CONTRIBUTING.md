@@ -20,3 +20,21 @@ open an issue requesting a private channel without including details.
 
 Include the affected revision, platform and a minimal synthetic reproduction.
 Never attach real credentials, learner decks, transcripts or private source code.
+
+## Plugin development
+
+Edit the shared skill under `skills/vocab-tracker/`. Keep its entry point short
+and place optional teaching instructions in `references/`. The scripts run
+directly from the installed skill without a build step.
+
+- `cli.mjs` routes commands and renders results.
+- `deck.mjs` matches vocabulary, stores cards and schedules reviews.
+- `terminal.mjs` handles input, speech, Anki text and interactive quizzes.
+
+Follow the checked-in EditorConfig and Prettier settings. With Prettier 3
+available, run `prettier --check "skills/**/*.mjs" "test/*.mjs"`.
+
+For releases, update the package version, portable manifest, both client
+manifests and both marketplace entries together. Run `npm test`,
+`claude plugin validate .` and `sh test/install.sh`. The latter needs Claude
+Code and Codex on PATH and exercises their local plugin caches.

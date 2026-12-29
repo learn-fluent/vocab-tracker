@@ -1,0 +1,17 @@
+{
+  "name": "vocab-tracker-local",
+  "owner": {
+    "name": "LearnFluent"
+  },
+  "plugins": [
+    {
+      "name": "vocab-tracker",
+      "version": "0.3.0",
+      "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
+      "source": "./"
+    }
+  ],
+  "metadata": {
+    "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition."
+  }
+}

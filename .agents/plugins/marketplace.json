@@ -1,0 +1,21 @@
+{
+  "name": "vocab-tracker-local",
+  "interface": {
+    "displayName": "Vocab Tracker Local"
+  },
+  "plugins": [
+    {
+      "name": "vocab-tracker",
+      "version": "0.3.0",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education"
+    }
+  ]
+}

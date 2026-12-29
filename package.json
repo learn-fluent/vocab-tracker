@@ -1,12 +1,23 @@
 {
   "name": "@learn-fluent/vocab-tracker",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Learn English from code and documentation with local spaced repetition",
+  "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
   "license": "MIT",
   "repository": "github:learn-fluent/vocab-tracker",
-  "engines": { "node": ">=22.13" },
-  "bin": { "vocab-tracker": "skills/vocab-tracker/scripts/cli.mjs" },
-  "scripts": { "test": "node --test" },
-  "files": ["skills"]
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "vocab-tracker": "skills/vocab-tracker/scripts/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "skills",
+    "assets",
+    "docs",
+    "CONTRIBUTING.md"
+  ]
 }

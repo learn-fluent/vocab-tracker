@@ -1,0 +1,13 @@
+{
+  "name": "vocab-tracker",
+  "version": "0.3.0",
+  "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
+  "author": {
+    "name": "LearnFluent",
+    "url": "https://learnfluent.app"
+  },
+  "homepage": "https://learnfluent.app",
+  "repository": "https://github.com/learn-fluent/vocab-tracker",
+  "license": "MIT",
+  "keywords": ["vocabulary", "english", "flashcards", "spaced-repetition", "anki"]
+}

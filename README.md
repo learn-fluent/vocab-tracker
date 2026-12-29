@@ -51,30 +51,40 @@ Clone the repository with an account that has access.
     git clone https://github.com/learn-fluent/vocab-tracker.git
     cd vocab-tracker
 
-For the **CLI**, install from this checkout.
+### Claude Code
+
+Run these commands from the repository root.
+
+    claude plugin marketplace add ./
+    claude plugin install vocab-tracker@vocab-tracker-local
+
+Start a new Claude Code session and try the namespaced skill.
+
+    /vocab-tracker:vocab-tracker Find five terms in README.md and explain them in Vietnamese.
+
+### Codex
+
+    codex plugin marketplace add ./
+    codex plugin add vocab-tracker@vocab-tracker-local
+
+Open a new Codex session and try a practice prompt.
+
+    Use $vocab-tracker to quiz me on my due words, one at a time.
+
+Both plugins include the CLI. Keep the checkout in place for local marketplace
+updates. Use a clean clone because a local install can copy the entire directory
+into the plugin cache. If you previously copied the skill by hand, move the old
+skill folder out of the discovery path to avoid duplicate entries. Your deck
+lives separately in `~/.vocab-tracker` by default.
+
+### Standalone CLI
+
+For direct use from the terminal, install the optional command.
 
     npm install -g . --ignore-scripts
     vocab-tracker scan README.md
     vocab-tracker add immutable
     vocab-tracker review --reverse
-
-For **Claude Code**, copy the self-contained skill on macOS or Linux.
-
-    mkdir -p ~/.claude/skills
-    test -e ~/.claude/skills/vocab-tracker || cp -R skills/vocab-tracker ~/.claude/skills/
-
-For **Codex**, use the same skill folder.
-
-    mkdir -p ~/.agents/skills
-    test -e ~/.agents/skills/vocab-tracker || cp -R skills/vocab-tracker ~/.agents/skills/
-
-The skill commands skip existing copies. To upgrade, compare your installed
-copy with this checkout and replace it after saving your edits. The skills
-work without a global CLI install. Start a new session and try these prompts.
-
-    /vocab-tracker Find five useful words in README.md and explain them in Vietnamese.
-
-    Use $vocab-tracker to quiz me on my due words, one at a time.
 
 Privacy
 ----------------------
@@ -90,6 +100,12 @@ Testing
 From the repository root, run the tests with Node alone.
 
     node --test test/*.test.mjs
+
+With both client CLIs installed, test the local marketplaces in temporary
+profiles. The test saves a sample word in one client’s plugin and grades it
+with the other. It does not start a model session.
+
+    sh test/install.sh
 
 Code of Conduct
 ----------------------

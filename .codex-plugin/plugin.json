@@ -1,0 +1,29 @@
+{
+  "name": "vocab-tracker",
+  "version": "0.3.0",
+  "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
+  "author": {
+    "name": "LearnFluent",
+    "url": "https://learnfluent.app"
+  },
+  "homepage": "https://learnfluent.app",
+  "repository": "https://github.com/learn-fluent/vocab-tracker",
+  "license": "MIT",
+  "keywords": ["vocabulary", "english", "flashcards", "spaced-repetition", "anki"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Vocab Tracker",
+    "shortDescription": "Learn English from code and review saved words",
+    "longDescription": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
+    "developerName": "LearnFluent",
+    "category": "Education",
+    "brandColor": "#FF6766",
+    "defaultPrompt": [
+      "Find five English words in my README and explain them with examples.",
+      "Quiz me on due words one at a time.",
+      "Help me practice the words I missed."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
