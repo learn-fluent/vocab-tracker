@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, cpSync, writeFileSync, symlinkSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  cpSync,
+  writeFileSync,
+  symlinkSync,
+  statSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -189,6 +197,8 @@ test('reject oversized, linked and binary inputs before saving', t => {
   run(['scan', 'link', '--save'], '', true);
   assert.match(run(['scan', '-', '--save'], 'cache\0', true), /binary/);
   assert.equal(run(['stats']).total, 0);
+  assert.equal(existsSync(join(root, 'data')), false);
+  run(['add', 'immutable']);
   if (process.platform !== 'win32')
     assert.equal(statSync(join(root, 'data', 'deck.sqlite')).mode & 0o077, 0);
 });
@@ -207,4 +217,20 @@ test('reject misplaced flags and option-like speech arguments', t => {
   );
   assert.equal(out.status, 1);
   assert.match(out.stderr, /one English word/);
+});
+
+test('read-only commands do not create a deck and respect its configured path', t => {
+  const { run, root } = fixture(t);
+  const file = join(root, 'data', 'deck.sqlite');
+  assert.deepEqual(run(['deck']), { file, exists: false });
+  run(['scan', '-'], 'staleCache');
+  run(['lookup', 'immutable']);
+  assert.deepEqual(run(['due']), []);
+  assert.equal(existsSync(join(root, 'data')), false);
+  run(['add', 'stale']);
+  assert.deepEqual(run(['deck']), { file, exists: true });
+  const db = openDeck(join(root, 'data'), true);
+  assert.throws(() => db.exec('DELETE FROM cards'), /readonly/);
+  db.close();
+  assert.equal(run(['stats']).total, 1);
 });

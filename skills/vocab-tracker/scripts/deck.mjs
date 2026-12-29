@@ -1,5 +1,5 @@
-import { readFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, mkdirSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -75,14 +75,30 @@ export function day(date = new Date()) {
 export const iso = n => new Date(n * 86400000).toISOString().slice(0, 10);
 export const intervals = [1, 2, 4, 7, 15, 30];
 
-export function openDeck(
-  dir = process.env.VOCAB_TRACKER_HOME || join(homedir(), '.vocab-tracker')
-) {
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
+function deckDirectory() {
+  return resolve(process.env.VOCAB_TRACKER_HOME || join(homedir(), '.vocab-tracker'));
+}
+
+export function deckInfo(dir = deckDirectory()) {
+  const file = join(dir, 'deck.sqlite');
+  const stat = statSync(file, { throwIfNoEntry: false });
+  if (stat && !stat.isFile()) throw Error('Expected a regular deck.sqlite file.');
+  return { file, exists: Boolean(stat) };
+}
+
+export function openDeck(dir = deckDirectory(), readOnly = false) {
+  const { file, exists } = deckInfo(dir);
+  // Preview and lookup must work in a read-only sandbox, even before the first save.
+  if (readOnly && exists) {
+    const db = new DatabaseSync(file, { readOnly: true });
+    db.exec('PRAGMA busy_timeout = 5000');
+    return db;
+  }
+  if (!readOnly) mkdirSync(dir, { recursive: true, mode: 0o700 });
   const previousMask = process.umask(0o077);
   let db;
   try {
-    db = new DatabaseSync(join(dir, 'deck.sqlite'));
+    db = new DatabaseSync(readOnly ? ':memory:' : file);
   } finally {
     process.umask(previousMask);
   }

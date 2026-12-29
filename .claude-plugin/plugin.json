@@ -1,6 +1,6 @@
 {
   "name": "vocab-tracker",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Learn English from code and documentation with a local vocabulary deck and spaced repetition.",
   "author": {
     "name": "LearnFluent",

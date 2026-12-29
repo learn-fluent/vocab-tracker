@@ -15,12 +15,18 @@ SKILL.md, even when the working directory is another project. Keep source
 paths relative to the learner's project. No global CLI install is required.
 
 ```sh
-node "<absolute skill directory>/scripts/cli.mjs" scan --json -- README.md
+node --disable-warning=ExperimentalWarning "<absolute skill directory>/scripts/cli.mjs" scan --json -- README.md
 ```
 
-Use the same prefix for the commands below. Keep the existing
+Run each command separately, beginning with `node` and using the quoted
+absolute script path as shown above. Shell variables, chained commands and wrapper
+scripts can cause the host to deny an otherwise allowed call. If a combined
+call fails, retry only the read operations individually. Keep the existing
 `VOCAB_TRACKER_HOME`. If storage fails, explain the failure and leave the
-deck in place.
+deck in place. Use `deck --json` when asked to check the deck location or
+when troubleshooting access. Avoid shell environment probes. If a grade
+fails, do not report it as saved or retry it with elevated access. Give the
+learner the exact terminal command to run against the same deck.
 
 | Learner request | Command | What to return |
 | --- | --- | --- |

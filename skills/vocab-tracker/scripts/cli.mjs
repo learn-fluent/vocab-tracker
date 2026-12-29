@@ -1,12 +1,24 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { pronounce, scanInput, ankiText, quiz } from './terminal.mjs';
-import { words, clean, find, openDeck, day, iso, grade, summary, transaction } from './deck.mjs';
+import {
+  words,
+  clean,
+  find,
+  deckInfo,
+  openDeck,
+  day,
+  iso,
+  grade,
+  summary,
+  transaction,
+} from './deck.mjs';
 
 const help = `Vocab Tracker  ·  Learn Fluent
 
   vocab-tracker scan FILE|- [--save] [--context]   Find new words in text
   vocab-tracker add WORD [MEANING]                  Save or edit a definition
+  vocab-tracker deck                                Locate the deck without opening it
   vocab-tracker today | list | stats                See your progress
   vocab-tracker review [--limit N] [--reverse]     Quiz yourself
   vocab-tracker missed                              See active cards last graded again
@@ -46,6 +58,7 @@ async function main() {
   if (!cmd || opt.help || cmd === 'help') return console.log(help);
   const arity = {
     scan: 1,
+    deck: 0,
     lookup: 1,
     missed: 0,
     add: 1,
@@ -76,8 +89,13 @@ async function main() {
     throw Error('Use review --limit with a positive integer.');
   if (cmd === 'speak') return pronounce(requireWord(args[0]));
   const print = (data, message) => console.log(opt.json ? JSON.stringify(data) : message);
+  if (cmd === 'deck') {
+    const info = deckInfo();
+    return print(info, clean(info.file) + (info.exists ? ' (existing)' : ' (not created)'));
+  }
   const input = cmd === 'scan' ? scanInput(args[0]) : null;
-  const db = openDeck();
+  const writing = opt.save || ['grade', 'review', 'learn', 'known', 'add'].includes(cmd);
+  const db = openDeck(undefined, !writing);
   try {
     const today = day();
     const cards = db.prepare('SELECT * FROM cards ORDER BY due, word').all();
@@ -208,5 +226,13 @@ async function main() {
 await new Promise(resolve => setImmediate(resolve));
 main().catch(error => {
   console.error('vocab-tracker: ' + clean(error.message));
+  if (
+    ['EACCES', 'EPERM', 'EROFS'].includes(error.code) ||
+    /readonly|unable to open database/i.test(error.message)
+  ) {
+    console.error(
+      'Check the active path with vocab-tracker deck. Use a session with access to that directory or run the command in your own terminal.'
+    );
+  }
   process.exitCode = 1;
 });

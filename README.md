@@ -46,7 +46,7 @@ Installation
 Use Node.js 22.13 or newer. The CLI runs offline with no runtime packages,
 GPU or API key. Some versions of Node print a SQLite warning on stderr.
 
-Clone the repository with an account that has access.
+Clone the repository into a clean folder.
 
     git clone https://github.com/learn-fluent/vocab-tracker.git
     cd vocab-tracker
@@ -69,13 +69,18 @@ Start a new Claude Code session and try the namespaced skill.
 
 Open a new Codex session and try a practice prompt.
 
-    Use $vocab-tracker to quiz me on my due words, one at a time.
+    Use $vocab-tracker to save immutable and quiz me on it.
 
 Both plugins include the CLI. Keep the checkout in place for local marketplace
 updates. Use a clean clone because a local install can copy the entire directory
 into the plugin cache. If you previously copied the skill by hand, move the old
 skill folder out of the discovery path to avoid duplicate entries. Your deck
 lives separately in `~/.vocab-tracker` by default.
+
+If your session is read-only, previews and lookups still work. Saving and
+grading require write access to the deck directory. See the
+[deck and permissions guide](docs/guide.md#deck-access) for how to check the
+location and finish a review without changing your sandbox settings.
 
 ### Standalone CLI
 

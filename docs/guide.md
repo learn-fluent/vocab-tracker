@@ -40,6 +40,22 @@ Add `--json` for machine-readable output except with speak, interactive review a
 - `vocab-tracker missed` lists active words whose last grade was again, including cards due tomorrow. It leaves the schedule alone.
 - `vocab-tracker export --anki > words.txt` writes active words and definitions only. Choose a new filename to avoid overwriting an existing file. In Anki import the [text file](https://docs.ankiweb.net/importing/text-files.html) with Basic notes, matching the first field to Front and the second to Back. Preview the import and check duplicate handling. The file specifies tab separation and disables HTML. It carries no due dates or progress.
 
+## Deck access
+
+Run `vocab-tracker deck` or ask the agent to check the active deck with
+`deck --json`. This reports the local path and whether the database exists.
+Avoid posting this output publicly. It can include your account name.
+
+Both clients need the same deck path to share progress. Use an absolute
+`VOCAB_TRACKER_HOME` directory when overriding the default. Agent shells may
+filter environment variables or restrict writes outside the project. If the
+paths differ, stop before saving. Do not place a real deck in a checkout.
+
+If a sandbox blocks a grade, check `vocab-tracker due` in your own terminal
+with the same deck. If the word is still due, run the intended command there,
+for example `vocab-tracker grade immutable good`. Verify the result with
+`vocab-tracker stats`. You can keep the sandbox restrictions in place.
+
 ## Privacy
 
-The local deck lives at `~/.vocab-tracker/deck.sqlite` in plain SQLite. Set `VOCAB_TRACKER_HOME` to a separate directory to isolate projects or tests. Even preview can initialize the database, but only explicit save or editing commands change cards. Source lines are omitted by default. Keep exports and decks outside version control. Agent sessions follow the host's own data policies. Use the standalone CLI for sensitive material.
+The local deck lives at `~/.vocab-tracker/deck.sqlite` in plain SQLite. Set `VOCAB_TRACKER_HOME` to a separate directory to isolate projects or tests. Previews, lookups and progress checks work without creating a database. Source lines are omitted by default. Keep exports and decks outside version control. Agent sessions follow the host's own data policies. Use the standalone CLI for sensitive material.
